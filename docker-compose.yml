@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hct-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hct
+      POSTGRES_PASSWORD: hct
+      POSTGRES_DB: hct
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+      - ./backend/src/migrations:/docker-entrypoint-initdb.d
