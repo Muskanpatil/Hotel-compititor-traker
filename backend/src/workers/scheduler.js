@@ -1,26 +1,27 @@
 import cron from 'node-cron';
 import { config } from '../config.js';
 import { runDailyScrape, pollAndIngest, resumeRunningJobs } from '../services/scrapeRunner.js';
+import { logger } from '../utils/logger.js';
 
 export function startScheduler() {
   if (!cron.validate(config.schedulerCron)) {
-    console.warn(`[scheduler] invalid cron: ${config.schedulerCron} — skipping`);
+    logger.warn(`[scheduler] invalid cron: ${config.schedulerCron} — skipping`);
     return;
   }
 
   cron.schedule(config.schedulerCron, async () => {
-    console.log('[scheduler] daily scrape fired');
+    logger.info('[scheduler] daily scrape fired');
     try {
       await runDailyScrape();
     } catch (e) {
-      console.error('[scheduler] runDailyScrape failed:', e.message);
+      logger.error(e, '[scheduler] runDailyScrape failed');
     }
   });
 
   setInterval(() => {
-    pollAndIngest().catch((e) => console.error('[poller] error:', e.message));
+    pollAndIngest().catch((e) => logger.error(e, '[poller] error'));
   }, config.pollIntervalMs);
 
-  console.log(`[scheduler] cron=${config.schedulerCron} pollMs=${config.pollIntervalMs}`);
-  resumeRunningJobs().catch((e) => console.error('[scheduler] resumeRunningJobs failed:', e.message));
+  logger.info(`[scheduler] cron=${config.schedulerCron} pollMs=${config.pollIntervalMs}`);
+  resumeRunningJobs().catch((e) => logger.error(e, '[scheduler] resumeRunningJobs failed'));
 }

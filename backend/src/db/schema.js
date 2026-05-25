@@ -159,3 +159,16 @@ export const parityHistory = pgTable('parity_history', {
   currency:    text('currency'),
   snapshotAt:  timestamp('snapshot_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const apiRateLimits = pgTable('api_rate_limits', {
+  id:           uuid('id').primaryKey().defaultRandom(),
+  apiEndpoint:  text('api_endpoint').notNull(),
+  requestCount: integer('request_count').default(0),
+  windowStart:  timestamp('window_start', { withTimezone: true }).notNull(),
+  windowEnd:    timestamp('window_end', { withTimezone: true }).notNull(),
+});
+
+export const lookupMealType = pgTable('lookup_meal_type', {
+  code:  integer('code').primaryKey(),
+  label: text('label').notNull(),
+});
